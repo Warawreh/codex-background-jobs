@@ -2,6 +2,14 @@
 
 Start a long local command, let Codex finish its turn, and wake the same session once when the command exits. The local supervisor waits on the operating system. It makes no model calls while the job is running. The resumed turn uses normal Codex usage.
 
+## Demo
+
+Watch a background job finish and wake the same Codex session in 22 seconds.
+
+https://github.com/user-attachments/assets/1ec0cf70-afdb-4469-aa3c-78c046ae3b44
+
+[Open the demo MP4](assets/demo.mp4).
+
 ## Install
 
 ```sh
