@@ -20,6 +20,12 @@ python skills/codex-background-jobs/scripts/background_job.py start --job-dir .l
 
 The launcher reports the job directory and PID. The supervisor writes `state.json`, `stdout.log`, and `stderr.log` locally. When the command succeeds or fails, it calls `codex queue --resume` once with the exit code and paths. It does not put command output into the continuation prompt. Use a fresh directory per attempt and keep local job directories out of source control.
 
+## Token savings
+
+A background job makes zero model calls while it runs. A single blocking tool call also uses zero extra tokens just from waiting. The savings come from skipping repeated Codex status checks and resuming once when the job exits.
+
+In a local sample of 14 status-only checks, the median check used 585 uncached input plus output tokens. At that rate, checking every minute would use about 600 tokens per minute, and checking every 30 seconds would use about 1,200. These estimates exclude cached input and the one-time launch and resume calls. Actual savings vary with polling cadence and session context. These token counts do not directly measure Codex plan usage.
+
 ## Requirements
 
 - A local Codex session and Python 3.9 or newer.
