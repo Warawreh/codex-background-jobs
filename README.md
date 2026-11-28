@@ -22,9 +22,15 @@ The launcher reports the job directory and PID. The supervisor writes `state.jso
 
 ## Token savings
 
-A background job makes zero model calls while it runs. A single blocking tool call also uses zero extra tokens just from waiting. The savings come from skipping repeated Codex status checks and resuming once when the job exits.
+The supervisor makes zero model calls while a job runs. The savings depend on how often Codex would otherwise call the model to check its status.
 
-In a local sample of 14 status-only checks, the median check used 585 uncached input plus output tokens. At that rate, checking every minute would use about 600 tokens per minute, and checking every 30 seconds would use about 1,200. These estimates exclude cached input and the one-time launch and resume calls. Actual savings vary with polling cadence and session context. These token counts do not directly measure Codex plan usage.
+| How Codex would wait | Model checks per minute | Estimated tokens saved per minute |
+| --- | ---: | ---: |
+| One blocking tool call | 0 | 0 |
+| Check every 60 seconds | 1 | ~600 |
+| Check every 30 seconds | 2 | ~1,200 |
+
+Estimates use the median of 14 local status-only checks (585 uncached input and output tokens per check). They exclude cached input and the one-time launch and resume calls. Savings vary with session context and do not translate directly into Codex plan usage.
 
 ## Requirements
 
