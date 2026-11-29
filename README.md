@@ -16,7 +16,15 @@ https://github.com/user-attachments/assets/1ec0cf70-afdb-4469-aa3c-78c046ae3b44
 npx skills add warawreh/codex-background-jobs --skill codex-background-jobs --agent codex
 ```
 
-Add `--global` for use across projects. In Codex, try:
+Add `--global` for use across projects.
+
+You can also paste this prompt into Codex to install the skill globally.
+
+```text
+Install the codex-background-jobs skill globally for Codex from https://github.com/Warawreh/codex-background-jobs. Verify the installation and show me how to invoke the skill.
+```
+
+After installation, try this in Codex.
 
 > Use $codex-background-jobs to run the video render. Yield while it runs, then check the finished file and continue in this session.
 
