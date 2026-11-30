@@ -13,6 +13,10 @@ import time
 from uuid import UUID
 
 
+# A detached supervisor has no console for Windows child processes to inherit.
+WINDOWLESS = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+
 def timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -31,7 +35,7 @@ def read(job):
 def check_daemon(codex):
     result = subprocess.run(
         [codex, "app-server", "daemon", "version"],
-        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=8,
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=8, **WINDOWLESS,
     )
     if result.returncode or json.loads(result.stdout).get("status") != "running":
         raise ValueError("The local Codex daemon is unavailable. See references/setup.md.")
@@ -42,6 +46,7 @@ def run_worker(command, job, state):
         try:
             with subprocess.Popen(
                 command, cwd=state["cwd"], stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                **WINDOWLESS,
             ) as child:
                 save(job, state, status="running", worker_pid=child.pid)
                 return child.wait()
@@ -69,6 +74,7 @@ def queue_completion(job, state, next_action):
             result = subprocess.run(
                 [state["codex"], "queue", "--thread", state["thread"], "--message", message, "--resume"],
                 cwd=state["cwd"], stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, timeout=45,
+                **WINDOWLESS,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             save(job, state, status="delivery_ambiguous", wake_error=type(exc).__name__)

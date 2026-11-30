@@ -29,6 +29,15 @@ class BackgroundJobTests(unittest.TestCase):
                 "assert Path(sys.argv[1]).exists()\n"
                 "print('actual stdout'); raise SystemExit(7)\n"
             )
+            if os.name == "nt":
+                console_check = (
+                    "from ctypes import windll, wintypes\n"
+                    "windll.kernel32.GetConsoleWindow.restype = wintypes.HWND\n"
+                    "window = windll.kernel32.GetConsoleWindow()\n"
+                    "assert not window or not windll.user32.IsWindowVisible(wintypes.HWND(window)), "
+                    "'Background worker opened a visible console'\n"
+                )
+                program = console_check + program
             command = [
                 sys.executable, str(SCRIPT), "start", "--job-dir", str(job),
                 "--manual", "--next", "Review", "--", sys.executable, "-c", program, str(ready),
@@ -44,7 +53,9 @@ class BackgroundJobTests(unittest.TestCase):
                     break
                 time.sleep(0.05)
             self.assertEqual(state["status"], "finished_manual")
-            self.assertEqual(state["exit_code"], 7)
+            self.assertEqual(
+                state["exit_code"], 7, (job / "stderr.log").read_text(encoding="utf-8"),
+            )
             self.assertEqual((job / "stdout.log").read_text().strip(), "actual stdout")
             self.assertFalse((job / "wake.stdout.log").exists())
 
